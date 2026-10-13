@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Broadcast Delay Alert — BusEase Admin{% endblock %}
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="busease-card p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="feature-icon m-0" style="background:rgba(245,158,11,0.15);color:#f59e0b;width:50px;height:50px;">
+                            <i class="bi bi-broadcast fs-3"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 text-white">Broadcast Trip Delay Alert</h4>
+                            <small class="text-muted">Automated dispatch via Twilio SMS &amp; SendGrid Email</small>
+                        </div>
+                    </div>
+
+                    <!-- Target Trip Summary -->
+                    <div class="p-3 rounded mb-4" style="background:#0a1628; border:1px solid rgba(255,255,255,0.08);">
+                        <div class="row g-2">
+                            <div class="col-6"><small class="text-muted d-block">Route</small><strong>{{ schedule.route }}</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Bus</small><strong>{{ schedule.bus.bus_name }} ({{ schedule.bus.bus_number }})</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Original Departure</small><strong>{{ schedule.departure_datetime|date:"d M Y, h:i A" }}</strong></div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Target Passengers</small>
+                                <span class="badge" style="background:#f97316; font-size:0.9rem;">
+                                    <i class="bi bi-people-fill me-1"></i>{{ confirmed_count }} Confirmed Passenger{{ confirmed_count|pluralize }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Estimated Delay Duration</label>
+                            <select name="delay_minutes" class="form-control form-control-lg">
+                                <option value="15">15 Minutes Delay</option>
+                                <option value="30" selected>30 Minutes Delay</option>
+                                <option value="45">45 Minutes Delay</option>
+                                <option value="60">1 Hour Delay</option>
+                                <option value="90">1.5 Hours Delay</option>
+                                <option value="120">2 Hours Delay</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Reason for Delay</label>
+                            <input type="text" name="reason" class="form-control form-control-lg" value="Heavy traffic congestion on highway / Operational delay" required>
+                            <small class="text-muted">This explanation will be included in the SMS and Email notifications.</small>
+                        </div>
+
+                        <div class="p-3 rounded mb-4" style="background:rgba(249,115,22,0.08); border:1px dashed rgba(249,115,22,0.3);">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-bell-fill text-orange"></i>
+                                <strong class="text-white">Automated Delivery Channels:</strong>
+                            </div>
+                            <ul class="mb-0 small text-muted ps-3">
+                                <li><strong>Twilio SMS Gateway:</strong> Dispatches real-time text alert to registered mobile numbers.</li>
+                                <li><strong>SendGrid Email:</strong> Sends branded HTML travel advisory email with updated timestamps.</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-orange btn-lg w-100" onclick="return confirm('Broadcast delay alerts to all {{ confirmed_count }} passenger(s)?')">
+                                <i class="bi bi-send-fill me-2"></i>Send Broadcast Now
+                            </button>
+                            <a href="{% url 'admin_schedules' %}" class="btn btn-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

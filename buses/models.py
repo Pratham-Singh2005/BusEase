@@ -171,3 +171,39 @@ class Review(models.Model):
     class Meta:
         unique_together = ['user', 'schedule']
         ordering = ['-created_at']
+
+
+class NotificationLog(models.Model):
+    CHANNELS = [
+        ('SMS', 'SMS (Twilio)'),
+        ('EMAIL', 'Email (SendGrid)'),
+    ]
+    TYPES = [
+        ('TICKET_CONFIRMATION', 'Ticket Confirmation'),
+        ('TRIP_DELAY', 'Trip Delay Alert'),
+        ('CANCELLATION', 'Booking Cancellation'),
+    ]
+    STATUSES = [
+        ('Sent', 'Sent'),
+        ('Delivered', 'Delivered'),
+        ('Simulated', 'Simulated (Dev Mode)'),
+        ('Failed', 'Failed'),
+    ]
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, null=True, blank=True, related_name='notifications')
+    recipient_phone = models.CharField(max_length=25, blank=True)
+    recipient_email = models.EmailField(blank=True)
+    channel = models.CharField(max_length=10, choices=CHANNELS)
+    notification_type = models.CharField(max_length=30, choices=TYPES)
+    status = models.CharField(max_length=20, choices=STATUSES, default='Sent')
+    subject = models.CharField(max_length=255, blank=True)
+    message_body = models.TextField()
+    gateway_response_id = models.CharField(max_length=100, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"[{self.channel}] {self.notification_type} -> {self.recipient_phone or self.recipient_email} ({self.status})"
+
+    class Meta:
+        ordering = ['-created_at']
+

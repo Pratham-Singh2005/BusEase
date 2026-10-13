@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.utils import timezone
 from django.db.models import Q, Count, Sum
-from .models import Route, Bus, Schedule, Booking, Review
+from .models import Route, Bus, Schedule, Booking, Review, NotificationLog
 from .forms import SearchForm, PassengerDetailsForm, ReviewForm, BusForm, RouteForm, ScheduleForm
 import json
 import re
@@ -123,6 +123,14 @@ def passenger_details(request):
             schedule.save()
             del request.session['selected_seat']
             del request.session['selected_schedule']
+
+            # Automated SMS & Email Alerts Dispatch (Twilio & SendGrid)
+            try:
+                from .notifications import send_ticket_confirmation_alerts
+                send_ticket_confirmation_alerts(booking)
+            except Exception:
+                pass
+
             return redirect('booking_success', booking_ref=booking.booking_ref)
     else:
         profile = getattr(request.user, 'profile', None)
@@ -140,7 +148,8 @@ def passenger_details(request):
 @login_required
 def booking_success(request, booking_ref):
     booking = get_object_or_404(Booking, booking_ref=booking_ref, user=request.user)
-    return render(request, 'buses/booking_success.html', {'booking': booking})
+    notifications = booking.notifications.all()
+    return render(request, 'buses/booking_success.html', {'booking': booking, 'notifications': notifications})
 
 
 @login_required
@@ -549,7 +558,26 @@ def admin_delete_schedule(request, schedule_id):
 @user_passes_test(is_admin, login_url='/accounts/login/')
 def admin_bookings(request):
     bookings = Booking.objects.select_related('user', 'schedule__bus', 'schedule__route').order_by('-booked_at')
-    return render(request, 'buses/admin/bookings_list.html', {'bookings': bookings})
+@user_passes_test(is_admin, login_url='/accounts/login/')
+def admin_broadcast_delay(request, schedule_id):
+    schedule = get_object_or_404(Schedule, id=schedule_id)
+    if request.method == 'POST':
+        delay_minutes = int(request.POST.get('delay_minutes', 30))
+        reason = request.POST.get('reason', 'Operational / Traffic hold-up').strip()
+        schedule.status = 'Delayed'
+        schedule.save()
+        from .notifications import broadcast_trip_delay_alerts
+        count = broadcast_trip_delay_alerts(schedule, delay_minutes, reason)
+        messages.success(request, f'⚠️ Trip delay alert broadcasted to {count} passenger(s) via Twilio SMS & SendGrid Email!')
+        return redirect('admin_schedules')
+    confirmed_count = schedule.bookings.filter(status='Confirmed').count()
+    return render(request, 'buses/admin/broadcast_delay.html', {'schedule': schedule, 'confirmed_count': confirmed_count})
+
+
+@user_passes_test(is_admin, login_url='/accounts/login/')
+def admin_notifications(request):
+    logs = NotificationLog.objects.select_related('booking').order_by('-created_at')[:100]
+    return render(request, 'buses/admin/notifications_list.html', {'logs': logs})
 
 
 # ─── Error Handlers ───────────────────────────────────────────────────────────

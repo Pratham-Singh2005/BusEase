@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Route, Bus, Schedule, Booking, Review
+from .models import Route, Bus, Schedule, Booking, Review, NotificationLog
 
 
 @admin.register(Route)
@@ -38,3 +38,10 @@ class BookingAdmin(admin.ModelAdmin):
 class ReviewAdmin(admin.ModelAdmin):
     list_display = ['user', 'schedule', 'rating', 'created_at']
     list_filter = ['rating']
+
+
+@admin.register(NotificationLog)
+class NotificationLogAdmin(admin.ModelAdmin):
+    list_display = ['channel', 'notification_type', 'recipient_phone', 'recipient_email', 'status', 'created_at']
+    list_filter = ['channel', 'notification_type', 'status']
+    search_fields = ['recipient_phone', 'recipient_email', 'message_body', 'gateway_response_id']

@@ -131,3 +131,51 @@ class BusEaseTests(TestCase):
         response = self.client.get(reverse('admin_dashboard'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Admin Dashboard')
+
+    def test_automated_sms_and_email_dispatch(self):
+        from .notifications import send_ticket_confirmation_alerts
+        booking = Booking.objects.create(
+            user=self.user,
+            schedule=self.schedule,
+            seat_number=5,
+            passenger_name='Jane Doe',
+            passenger_age=25,
+            passenger_gender='Female',
+            contact='+91 9876543210',
+            email='jane@example.com',
+            fare_paid=1250.00,
+            status='Confirmed'
+        )
+        alerts = send_ticket_confirmation_alerts(booking)
+        self.assertEqual(alerts['sms'].channel, 'SMS')
+        self.assertEqual(alerts['email'].channel, 'EMAIL')
+        self.assertEqual(alerts['sms'].booking, booking)
+        self.assertIn('Jane Doe', alerts['email'].message_body)
+
+    def test_admin_broadcast_delay_alert(self):
+        booking = Booking.objects.create(
+            user=self.user,
+            schedule=self.schedule,
+            seat_number=7,
+            passenger_name='Alex Smith',
+            passenger_age=30,
+            passenger_gender='Male',
+            contact='+91 9123456789',
+            email='alex@example.com',
+            fare_paid=1250.00,
+            status='Confirmed'
+        )
+        self.client.login(username='adminuser', password='password123')
+        delay_url = reverse('admin_broadcast_delay', args=[self.schedule.id])
+        response = self.client.post(delay_url, {
+            'delay_minutes': 45,
+            'reason': 'Technical inspection hold-up'
+        })
+        self.assertRedirects(response, reverse('admin_schedules'))
+        self.schedule.refresh_from_db()
+        self.assertEqual(self.schedule.status, 'Delayed')
+
+        # Check logs created
+        from .models import NotificationLog
+        delay_logs = NotificationLog.objects.filter(booking=booking, notification_type='TRIP_DELAY')
+        self.assertEqual(delay_logs.count(), 2)  # 1 SMS + 1 Email

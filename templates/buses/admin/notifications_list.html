@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Automated Notification Logs — BusEase Admin{% endblock %}
+{% block content %}
+<div class="page-section">
+    <div class="container-fluid px-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h2><i class="bi bi-bell-fill text-orange me-2"></i>Automated Dispatch Logs</h2>
+                <p class="text-muted mb-0">Real-time delivery history for Twilio (SMS) &amp; SendGrid (Email)</p>
+            </div>
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+            </div>
+        </div>
+
+        <div class="busease-card p-3">
+            <div class="table-responsive">
+                <table class="table busease-table">
+                    <thead>
+                        <tr>
+                            <th>Channel</th>
+                            <th>Alert Type</th>
+                            <th>Recipient</th>
+                            <th>Booking Ref</th>
+                            <th>Status</th>
+                            <th>Gateway SID / Ref</th>
+                            <th>Timestamp</th>
+                            <th>Message Content</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>
+                                {% if log.channel == 'SMS' %}
+                                <span class="badge" style="background:#0284c7;"><i class="bi bi-chat-text-fill me-1"></i>Twilio SMS</span>
+                                {% else %}
+                                <span class="badge" style="background:#059669;"><i class="bi bi-envelope-fill me-1"></i>SendGrid Email</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.notification_type == 'TICKET_CONFIRMATION' %}
+                                <span class="badge bg-success">Confirmation</span>
+                                {% elif log.notification_type == 'TRIP_DELAY' %}
+                                <span class="badge bg-warning text-dark">Trip Delay</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ log.notification_type }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ log.recipient_phone|default:log.recipient_email }}</strong>
+                            </td>
+                            <td>
+                                {% if log.booking %}
+                                <code>{{ log.booking.booking_ref }}</code>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.status == 'Sent' or log.status == 'Delivered' %}
+                                <span class="status-badge status-confirmed">{{ log.status }}</span>
+                                {% elif log.status == 'Simulated' %}
+                                <span class="status-badge" style="background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.3);">Simulated</span>
+                                {% else %}
+                                <span class="status-badge status-cancelled">{{ log.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td><small class="text-muted font-monospace">{{ log.gateway_response_id|default:"—" }}</small></td>
+                            <td><small>{{ log.created_at|date:"d M Y, h:i A" }}</small></td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-orange" data-bs-toggle="modal" data-bs-target="#msgModal{{ log.id }}">
+                                    <i class="bi bi-eye"></i> View
+                                </button>
+                                <!-- Modal -->
+                                <div class="modal fade" id="msgModal{{ log.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content" style="background:#1a2942; border:1px solid rgba(255,255,255,0.1); color:#e2e8f0;">
+                                            <div class="modal-header border-secondary">
+                                                <h6 class="modal-title">
+                                                    [{{ log.channel }}] {{ log.get_notification_type_display }}
+                                                </h6>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                {% if log.subject %}<p><strong>Subject:</strong> {{ log.subject }}</p>{% endif %}
+                                                <pre style="white-space:pre-wrap; background:#0a1628; padding:12px; border-radius:6px; color:#94a3b8; font-size:0.85rem;">{{ log.message_body }}</pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted py-4">No notifications dispatched yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

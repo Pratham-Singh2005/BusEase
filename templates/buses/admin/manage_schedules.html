@@ -21,6 +21,7 @@
                     <td>{{ s.available_seats }}</td>
                     <td><span class="status-badge status-{{ s.status|lower }}">{{ s.status }}</span></td>
                     <td>
+                        <a href="{% url 'admin_broadcast_delay' s.id %}" class="btn btn-sm btn-outline-warning me-1" title="Broadcast Delay Alert (Twilio & SendGrid)"><i class="bi bi-broadcast"></i></a>
                         <a href="{% url 'admin_edit_schedule' s.id %}" class="btn btn-sm btn-outline-orange me-1"><i class="bi bi-pencil"></i></a>
                         <form method="POST" action="{% url 'admin_delete_schedule' s.id %}" class="d-inline" onsubmit="return confirm('Delete this schedule?')">
                             {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

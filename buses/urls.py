@@ -29,5 +29,7 @@ urlpatterns = [
     path('busease-admin/schedules/add/', views.admin_add_schedule, name='admin_add_schedule'),
     path('busease-admin/schedules/edit/<int:schedule_id>/', views.admin_edit_schedule, name='admin_edit_schedule'),
     path('busease-admin/schedules/delete/<int:schedule_id>/', views.admin_delete_schedule, name='admin_delete_schedule'),
+    path('busease-admin/schedules/delay/<int:schedule_id>/', views.admin_broadcast_delay, name='admin_broadcast_delay'),
     path('busease-admin/bookings/', views.admin_bookings, name='admin_bookings'),
+    path('busease-admin/notifications/', views.admin_notifications, name='admin_notifications'),
 ]
