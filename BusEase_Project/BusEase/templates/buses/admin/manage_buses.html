@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Manage Buses — BusEase Admin{% endblock %}
+{% block content %}
+<div class="page-section"><div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-bus-front text-orange me-2"></i>Manage Buses</h2>
+        <a href="{% url 'admin_add_bus' %}" class="btn btn-orange"><i class="bi bi-plus-circle me-1"></i>Add Bus</a>
+    </div>
+    <div class="busease-card p-3">
+        <div class="table-responsive">
+            <table class="table busease-table">
+                <thead><tr><th>Bus No.</th><th>Name</th><th>Type</th><th>Seats</th><th>Amenities</th><th>Operator</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for bus in buses %}
+                <tr>
+                    <td><code>{{ bus.bus_number }}</code></td>
+                    <td>{{ bus.bus_name }}</td>
+                    <td><span class="bus-type-badge bus-type-{{ bus.bus_type|lower|cut:'-'|cut:' ' }}">{{ bus.bus_type }}</span></td>
+                    <td>{{ bus.total_seats }}</td>
+                    <td>
+                        {% if bus.amenities_ac %}<i class="bi bi-snow text-info" title="AC"></i>{% endif %}
+                        {% if bus.amenities_wifi %}<i class="bi bi-wifi text-success ms-1" title="WiFi"></i>{% endif %}
+                        {% if bus.amenities_usb %}<i class="bi bi-plug text-warning ms-1" title="USB"></i>{% endif %}
+                        {% if bus.amenities_water %}<i class="bi bi-droplet text-primary ms-1" title="Water"></i>{% endif %}
+                    </td>
+                    <td>{{ bus.operator_name }}</td>
+                    <td>{% if bus.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+                    <td>
+                        <a href="{% url 'admin_edit_bus' bus.id %}" class="btn btn-sm btn-outline-orange me-1"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{% url 'admin_delete_bus' bus.id %}" class="d-inline" onsubmit="return confirm('Delete bus {{ bus.bus_number }}?')">
+                            {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No buses added yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary mt-3"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+</div></div>
+{% endblock %}

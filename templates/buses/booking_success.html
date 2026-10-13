@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed — BusEase{% endblock %}
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="success-banner">
+                    <div class="success-icon"><i class="bi bi-check-circle-fill"></i></div>
+                    <h2>Booking Confirmed!</h2>
+                    <p class="text-muted">Your ticket has been booked successfully. Have a great journey! 🚍</p>
+                </div>
+                <div class="ticket-card">
+                    <div class="ticket-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-bus-front-fill fs-4 text-orange"></i>
+                            <span class="fw-bold fs-5 text-white">BusEase</span>
+                        </div>
+                        <div class="ticket-ref">{{ booking.booking_ref }}</div>
+                        <span class="status-badge status-confirmed">{{ booking.status }}</span>
+                    </div>
+                    <div class="ticket-body">
+                        <div class="ticket-route">
+                            <div class="ticket-city">
+                                <div class="city-time">{{ booking.schedule.departure_datetime|time:"h:i A" }}</div>
+                                <div class="city-name">{{ booking.schedule.route.source }}</div>
+                                <div class="city-date">{{ booking.schedule.departure_datetime|date:"d M Y" }}</div>
+                            </div>
+                            <div class="ticket-arrow">
+                                <div class="duration-badge">{{ booking.schedule.duration }}</div>
+                                <i class="bi bi-arrow-right fs-3 text-orange"></i>
+                            </div>
+                            <div class="ticket-city">
+                                <div class="city-time">{{ booking.schedule.arrival_datetime|time:"h:i A" }}</div>
+                                <div class="city-name">{{ booking.schedule.route.destination }}</div>
+                                <div class="city-date">{{ booking.schedule.arrival_datetime|date:"d M Y" }}</div>
+                            </div>
+                        </div>
+                        <div class="ticket-perforated"></div>
+                        <div class="row g-3 ticket-details">
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Passenger</div><div class="ticket-detail-value">{{ booking.passenger_name }}</div></div>
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Seat No.</div><div class="ticket-detail-value text-orange fs-4 fw-bold">{{ booking.seat_number }}</div></div>
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Bus</div><div class="ticket-detail-value">{{ booking.schedule.bus.bus_number }}</div></div>
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Fare Paid</div><div class="ticket-detail-value">₹{{ booking.fare_paid }}</div></div>
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Age</div><div class="ticket-detail-value">{{ booking.passenger_age }} yrs</div></div>
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Gender</div><div class="ticket-detail-value">{{ booking.passenger_gender }}</div></div>
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Contact</div><div class="ticket-detail-value">{{ booking.contact }}</div></div>
+                            <div class="col-6 col-md-3"><div class="ticket-detail-label">Bus Type</div><div class="ticket-detail-value">{{ booking.schedule.bus.bus_type }}</div></div>
+                        </div>
+                    </div>
+                    <div class="ticket-footer"><small>Booked on {{ booking.booked_at|date:"d M Y, h:i A" }} | BusEase Reservation System</small></div>
+                </div>
+                <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+                    <a href="{% url 'print_ticket' booking.booking_ref %}" class="btn btn-outline-orange" target="_blank"><i class="bi bi-printer me-2"></i>Print Ticket</a>
+                    <a href="{% url 'my_bookings' %}" class="btn btn-orange"><i class="bi bi-ticket-perforated me-2"></i>My Bookings</a>
+                    <a href="{% url 'home' %}" class="btn btn-secondary"><i class="bi bi-house me-2"></i>Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

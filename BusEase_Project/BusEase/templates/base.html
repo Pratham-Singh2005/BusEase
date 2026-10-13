@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BusEase — Smart Bus Reservation{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg busease-navbar fixed-top shadow">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+            <div class="brand-icon"><i class="bi bi-bus-front-fill"></i></div>
+            <span class="brand-text">Bus<span class="text-orange">Ease</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto ms-4">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'search_results' %}"><i class="bi bi-search me-1"></i>Search Buses</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'my_bookings' %}"><i class="bi bi-ticket-perforated me-1"></i>My Bookings</a>
+                </li>
+                {% if user.is_staff %}
+                <li class="nav-item">
+                    <a class="nav-link text-warning" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Admin</a>
+                </li>
+                {% endif %}
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                        <div class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+                        <span>{{ user.first_name|default:user.username }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end busease-dropdown">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'my_bookings' %}"><i class="bi bi-ticket me-2"></i>My Bookings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-orange ms-2" href="{% url 'register' %}">Register</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Flash Messages -->
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show m-0 rounded-0" role="alert">
+        <div class="container"><i class="bi bi-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Main Content -->
+<main class="main-content">{% block content %}{% endblock %}</main>
+
+<!-- Footer -->
+<footer class="busease-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="brand-icon"><i class="bi bi-bus-front-fill"></i></div>
+                    <span class="brand-text fs-4">Bus<span class="text-orange">Ease</span></span>
+                </div>
+                <p class="text-muted small">Your trusted bus reservation platform. Book tickets online, choose your seats, and travel with ease.</p>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="footer-heading">Quick Links</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'search_results' %}">Search Buses</a></li>
+                    {% if user.is_authenticated %}<li><a href="{% url 'my_bookings' %}">My Bookings</a></li>{% endif %}
+                </ul>
+            </div>
+            <div class="col-lg-3 col-6">
+                <h6 class="footer-heading">Bus Types</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="#">AC Buses</a></li>
+                    <li><a href="#">Sleeper Buses</a></li>
+                    <li><a href="#">Luxury Coaches</a></li>
+                    <li><a href="#">Non-AC Buses</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3">
+                <h6 class="footer-heading">Project Info</h6>
+                <p class="text-muted small">By <strong class="text-light">Pratham Singh Jaswal</strong></p>
+                <p class="text-muted small mb-1">Roll No: 2310993906</p>
+                <p class="text-muted small mb-1">BE-CSE (AI) | CUIET, Chitkara University</p>
+                <p class="text-muted small">Guide: Dr. Swati Malik</p>
+            </div>
+        </div>
+        <hr class="footer-divider">
+        <div class="row">
+            <div class="col-md-6"><p class="text-muted small mb-0">&copy; 2024 BusEase. Built with Django &amp; Bootstrap 5.</p></div>
+            <div class="col-md-6 text-md-end"><p class="text-muted small mb-0">🚍 Academic Project — CUIET, Chitkara University</p></div>
+        </div>
+    </div>
+</footer>
+
+<!-- ========== BUSBOT CHATBOT ========== -->
+<div id="busbot-widget">
+    <!-- Toggle Button -->
+    <button id="busbot-toggle" title="Chat with BusBot">
+        <i class="bi bi-chat-dots-fill" id="busbot-icon-open"></i>
+        <i class="bi bi-x-lg d-none" id="busbot-icon-close"></i>
+    </button>
+    <!-- Chat Window -->
+    <div id="busbot-window" class="d-none">
+        <div id="busbot-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="busbot-avatar"><i class="bi bi-robot"></i></div>
+                <div>
+                    <div class="fw-bold">BusBot</div>
+                    <small class="text-success">● Online</small>
+                </div>
+            </div>
+            <button id="busbot-close-btn"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div id="busbot-messages">
+            <div class="bot-msg">
+                <div class="busbot-avatar sm"><i class="bi bi-robot"></i></div>
+                <div class="msg-bubble">👋 Hi! I'm <strong>BusBot</strong>, your BusEase assistant!<br>Type <em>help</em> to see what I can do.</div>
+            </div>
+        </div>
+        <div id="busbot-input-area">
+            <input type="text" id="busbot-input" placeholder="Type a message..." autocomplete="off">
+            <button id="busbot-send"><i class="bi bi-send-fill"></i></button>
+        </div>
+    </div>
+</div>
+<!-- ========== END CHATBOT ========== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% load static %}
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+
+<script>
+// BusBot Chatbot Logic
+(function(){
+    const toggle = document.getElementById('busbot-toggle');
+    const win    = document.getElementById('busbot-window');
+    const msgs   = document.getElementById('busbot-messages');
+    const input  = document.getElementById('busbot-input');
+    const send   = document.getElementById('busbot-send');
+    const closeBtn = document.getElementById('busbot-close-btn');
+    const iconOpen  = document.getElementById('busbot-icon-open');
+    const iconClose = document.getElementById('busbot-icon-close');
+
+    function toggleChat(){
+        win.classList.toggle('d-none');
+        iconOpen.classList.toggle('d-none');
+        iconClose.classList.toggle('d-none');
+        if(!win.classList.contains('d-none')) input.focus();
+    }
+
+    toggle.addEventListener('click', toggleChat);
+    closeBtn.addEventListener('click', toggleChat);
+
+    function appendMsg(text, isUser){
+        const div = document.createElement('div');
+        div.className = isUser ? 'user-msg' : 'bot-msg';
+        if(!isUser){
+            div.innerHTML = `<div class="busbot-avatar sm"><i class="bi bi-robot"></i></div><div class="msg-bubble">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>')}</div>`;
+        } else {
+            div.innerHTML = `<div class="msg-bubble user">${text}</div>`;
+        }
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function sendMessage(){
+        const msg = input.value.trim();
+        if(!msg) return;
+        appendMsg(msg, true);
+        input.value = '';
+
+        // Typing indicator
+        const typing = document.createElement('div');
+        typing.className = 'bot-msg';
+        typing.id = 'typing-indicator';
+        typing.innerHTML = `<div class="busbot-avatar sm"><i class="bi bi-robot"></i></div><div class="msg-bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+        msgs.appendChild(typing);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        fetch('{% url "chatbot_api" %}', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+            body: JSON.stringify({message: msg})
+        })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('typing-indicator')?.remove();
+            appendMsg(data.reply || 'Sorry, something went wrong.', false);
+        })
+        .catch(() => {
+            document.getElementById('typing-indicator')?.remove();
+            appendMsg('⚠️ Connection error. Please try again.', false);
+        });
+    }
+
+    send.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', e => { if(e.key==='Enter') sendMessage(); });
+
+    function getCookie(name){
+        let v = null;
+        document.cookie.split(';').forEach(c => {
+            const [k,val] = c.trim().split('=');
+            if(k===name) v = decodeURIComponent(val);
+        });
+        return v;
+    }
+})();
+</script>
+</body>
+</html>

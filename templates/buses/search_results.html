@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Search Results — BusEase{% endblock %}
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <div class="search-bar-top">
+            <form method="GET" action="{% url 'search_results' %}">
+                <div class="row g-2 align-items-end">
+                    <div class="col-lg-3">
+                        <input type="text" name="source" class="form-control" placeholder="From" value="{{ form.source.value|default:'' }}" list="results-source-list">
+                        <datalist id="results-source-list">{% for c in all_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+                    </div>
+                    <div class="col-lg-3">
+                        <input type="text" name="destination" class="form-control" placeholder="To" value="{{ form.destination.value|default:'' }}" list="results-dest-list">
+                        <datalist id="results-dest-list">{% for c in all_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+                    </div>
+                    <div class="col-lg-2"><input type="date" name="date" class="form-control" value="{{ form.date.value|default:'' }}"></div>
+                    <div class="col-lg-2">
+                        <select name="bus_type" class="form-control">
+                            <option value="">All Types</option>
+                            {% for val, label in form.bus_type.field.choices %}{% if val %}<option value="{{ val }}" {% if form.bus_type.value == val %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-2"><button type="submit" class="btn btn-orange w-100"><i class="bi bi-search me-1"></i>Search</button></div>
+                </div>
+            </form>
+        </div>
+
+        {% if search_performed %}
+            {% if schedules %}
+            <div class="results-header"><h5>{{ schedules|length }} bus{{ schedules|length|pluralize:"es" }} found</h5></div>
+            <div class="row g-3">
+                {% for schedule in schedules %}
+                <div class="col-12">
+                    <div class="bus-result-card">
+                        <div class="row align-items-center">
+                            <div class="col-lg-3">
+                                <div class="bus-name">{{ schedule.bus.bus_name }}</div>
+                                <div class="bus-number">{{ schedule.bus.bus_number }}</div>
+                                <span class="bus-type-badge bus-type-{{ schedule.bus.bus_type|lower|cut:'-'|cut:' ' }}">{{ schedule.bus.bus_type }}</span>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="journey-timeline">
+                                    <div class="time-block"><div class="time">{{ schedule.departure_datetime|time:"h:i A" }}</div><div class="city">{{ schedule.route.source }}</div></div>
+                                    <div class="timeline-line"><span class="duration">{{ schedule.duration }}</span><div class="line"><i class="bi bi-bus-front-fill text-orange"></i></div></div>
+                                    <div class="time-block"><div class="time">{{ schedule.arrival_datetime|time:"h:i A" }}</div><div class="city">{{ schedule.route.destination }}</div></div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="amenity-icons">{% for amenity, icon in schedule.bus.get_amenities_list %}<span class="amenity-icon" title="{{ amenity }}"><i class="bi {{ icon }}"></i></span>{% endfor %}</div>
+                                <div class="seats-left {% if schedule.available_seats < 5 %}seats-low{% endif %}"><i class="bi bi-person-fill me-1"></i>{{ schedule.available_seats }} seats left</div>
+                            </div>
+                            <div class="col-lg-3 text-end">
+                                <div class="fare">₹{{ schedule.fare }}</div>
+                                <div class="fare-label">per seat</div>
+                                {% if schedule.available_seats > 0 %}
+                                <a href="{% url 'seat_selection' schedule.id %}" class="btn btn-orange mt-2">Book Now <i class="bi bi-arrow-right"></i></a>
+                                {% else %}
+                                <button class="btn btn-secondary mt-2" disabled>Sold Out</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="bus-operator-row">
+                            <small class="text-muted"><i class="bi bi-building me-1"></i>{{ schedule.bus.operator_name }}</small>
+                            <small class="text-muted ms-3"><i class="bi bi-calendar me-1"></i>{{ schedule.departure_datetime|date:"d M Y" }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-results">
+                <div class="no-results-icon"><i class="bi bi-bus-front"></i></div>
+                <h4>No buses found</h4>
+                <p class="text-muted">Try a different date, route or bus type.</p>
+                <a href="{% url 'home' %}" class="btn btn-orange">Back to Home</a>
+            </div>
+            {% endif %}
+        {% else %}
+        <div class="no-results">
+            <div class="no-results-icon"><i class="bi bi-search"></i></div>
+            <h4>Search for Buses</h4>
+            <p class="text-muted">Enter your source, destination and date above to find available buses.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — BusEase Admin{% endblock %}
+{% block content %}
+<div class="page-section"><div class="container">
+    <div class="row justify-content-center"><div class="col-lg-7">
+        <div class="busease-card p-4">
+            <h4 class="mb-4"><i class="bi bi-calendar3 text-orange me-2"></i>{{ title }}</h4>
+            <form method="POST">{% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Bus</label>{{ form.bus }}</div>
+                    <div class="col-md-6"><label class="form-label">Route</label>{{ form.route }}</div>
+                    <div class="col-md-6"><label class="form-label">Departure</label>{{ form.departure_datetime }}</div>
+                    <div class="col-md-6"><label class="form-label">Arrival</label>{{ form.arrival_datetime }}</div>
+                    <div class="col-md-4"><label class="form-label">Fare (₹)</label>{{ form.fare }}</div>
+                    <div class="col-md-4"><label class="form-label">Available Seats</label>{{ form.available_seats }}</div>
+                    <div class="col-md-4"><label class="form-label">Status</label>{{ form.status }}</div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-orange">{{ title }} <i class="bi bi-check2 ms-1"></i></button>
+                        <a href="{% url 'admin_schedules' %}" class="btn btn-secondary ms-2">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}BusEase — Book Bus Tickets Online{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-section">
+    <div class="container position-relative">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center hero-text">
+                <h1 class="hero-title">Book Your Bus Ticket <span class="text-orange">Instantly</span></h1>
+                <p class="hero-subtitle">Search buses, choose your seat, and confirm your booking in minutes. Fast, easy &amp; reliable.</p>
+            </div>
+        </div>
+        <!-- Search Card -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-10">
+                <div class="search-card">
+                    <form method="GET" action="{% url 'search_results' %}">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-lg-3">
+                                <label class="search-label"><i class="bi bi-geo-alt-fill text-orange me-1"></i>From</label>
+                                {{ form.source }}
+                                <datalist id="source-list">{% for c in all_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+                            </div>
+                            <div class="col-lg-1 text-center d-none d-lg-block">
+                                <button type="button" class="swap-btn" id="swapBtn"><i class="bi bi-arrow-left-right"></i></button>
+                            </div>
+                            <div class="col-lg-3">
+                                <label class="search-label"><i class="bi bi-geo-alt text-orange me-1"></i>To</label>
+                                {{ form.destination }}
+                                <datalist id="dest-list">{% for c in all_cities %}<option value="{{ c }}">{% endfor %}</datalist>
+                            </div>
+                            <div class="col-lg-2">
+                                <label class="search-label"><i class="bi bi-calendar3 text-orange me-1"></i>Date</label>
+                                {{ form.date }}
+                            </div>
+                            <div class="col-lg-2">
+                                <label class="search-label"><i class="bi bi-bus-front text-orange me-1"></i>Type</label>
+                                {{ form.bus_type }}
+                            </div>
+                            <div class="col-lg-1">
+                                <button type="submit" class="btn btn-orange w-100 btn-lg"><i class="bi bi-search"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="stats-bar">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-4"><div class="stat-item"><div class="stat-number">{{ total_routes }}+</div><div class="stat-label">Routes</div></div></div>
+            <div class="col-4"><div class="stat-item border-start border-end border-secondary"><div class="stat-number">{{ total_buses }}+</div><div class="stat-label">Buses</div></div></div>
+            <div class="col-4"><div class="stat-item"><div class="stat-number">{{ total_bookings }}+</div><div class="stat-label">Bookings</div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Routes -->
+{% if popular_routes %}
+<section class="py-5 bg-light-dark">
+    <div class="container">
+        <div class="section-header">
+            <h2>Popular <span class="text-orange">Routes</span></h2>
+            <p class="text-muted">Most searched and booked bus routes</p>
+        </div>
+        <div class="row g-3">
+            {% for route in popular_routes %}
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'search_results' %}?source={{ route.source }}&destination={{ route.destination }}&date={{ today }}" class="text-decoration-none">
+                    <div class="route-card">
+                        <div class="route-cities">
+                            <span class="city-name">{{ route.source }}</span>
+                            <div class="route-arrow"><i class="bi bi-arrow-right"></i><span class="distance">{{ route.distance_km }} km</span></div>
+                            <span class="city-name">{{ route.destination }}</span>
+                        </div>
+                        <div class="route-fare">From ₹{{ route.base_fare }}</div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features -->
+<section class="py-5">
+    <div class="container">
+        <div class="section-header">
+            <h2>Why Choose <span class="text-orange">BusEase?</span></h2>
+            <p class="text-muted">Everything you need for a smooth journey</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6"><div class="feature-card"><div class="feature-icon"><i class="bi bi-lightning-charge-fill"></i></div><h5>Instant Booking</h5><p class="text-muted small">Book your seat in under 2 minutes.</p></div></div>
+            <div class="col-lg-3 col-md-6"><div class="feature-card"><div class="feature-icon"><i class="bi bi-grid-3x3"></i></div><h5>Choose Your Seat</h5><p class="text-muted small">Interactive seat map for your preferred seat.</p></div></div>
+            <div class="col-lg-3 col-md-6"><div class="feature-card"><div class="feature-icon"><i class="bi bi-shield-check-fill"></i></div><h5>Secure & Safe</h5><p class="text-muted small">Industry-standard security for your data.</p></div></div>
+            <div class="col-lg-3 col-md-6"><div class="feature-card"><div class="feature-icon"><i class="bi bi-chat-dots-fill"></i></div><h5>AI ChatBot</h5><p class="text-muted small">BusBot helps you 24/7 with any query.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-navy">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="text-white">How It <span class="text-orange">Works</span></h2>
+            <p class="text-muted">4 simple steps to book your bus ticket</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-3 col-sm-6"><div class="step-card"><div class="step-number">1</div><h6>Search</h6><p class="small text-muted">Enter origin, destination and date</p></div></div>
+            <div class="col-lg-3 col-sm-6"><div class="step-card"><div class="step-number">2</div><h6>Select Bus</h6><p class="small text-muted">Choose from available buses by type &amp; fare</p></div></div>
+            <div class="col-lg-3 col-sm-6"><div class="step-card"><div class="step-number">3</div><h6>Pick Seat</h6><p class="small text-muted">Use the interactive seat map</p></div></div>
+            <div class="col-lg-3 col-sm-6"><div class="step-card"><div class="step-number">4</div><h6>Confirm</h6><p class="small text-muted">Fill details &amp; get e-ticket instantly</p></div></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('id_date').min = today;
+    document.getElementById('id_date').value = today;
+    document.getElementById('swapBtn').addEventListener('click', function(){
+        const src = document.querySelector('[name=source]');
+        const dst = document.querySelector('[name=destination]');
+        [src.value, dst.value] = [dst.value, src.value];
+    });
+</script>
+{% endblock %}

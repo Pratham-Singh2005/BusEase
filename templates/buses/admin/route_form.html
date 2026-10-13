@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — BusEase Admin{% endblock %}
+{% block content %}
+<div class="page-section"><div class="container">
+    <div class="row justify-content-center"><div class="col-lg-6">
+        <div class="busease-card p-4">
+            <h4 class="mb-4"><i class="bi bi-signpost-split text-orange me-2"></i>{{ title }}</h4>
+            <form method="POST">{% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Source City</label>{{ form.source }}</div>
+                    <div class="col-md-6"><label class="form-label">Destination City</label>{{ form.destination }}</div>
+                    <div class="col-md-6"><label class="form-label">Distance (km)</label>{{ form.distance_km }}</div>
+                    <div class="col-md-6"><label class="form-label">Base Fare (₹)</label>{{ form.base_fare }}</div>
+                    <div class="col-12"><div class="form-check">{{ form.is_popular }}<label class="form-check-label ms-2">Mark as Popular Route</label></div></div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-orange">{{ title }} <i class="bi bi-check2 ms-1"></i></button>
+                        <a href="{% url 'admin_routes' %}" class="btn btn-secondary ms-2">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>E-Ticket — {{ booking.booking_ref }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; }
+        .ticket { max-width: 700px; margin: 30px auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .t-top { background: #0a1628; color: white; padding: 24px 32px; display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-size: 1.5rem; font-weight: 800; } .brand span { color: #f97316; }
+        .ref { font-family: monospace; font-size: 1.1rem; color: #f97316; font-weight: 700; }
+        .t-route { background: #1a2942; color: white; padding: 24px 32px; }
+        .route-row { display: flex; align-items: center; justify-content: space-between; }
+        .city-blk { text-align: center; }
+        .city-blk .tm { font-size: 1.8rem; font-weight: 800; }
+        .city-blk .cy { font-size: 1rem; font-weight: 600; }
+        .city-blk .dt { font-size: 0.8rem; color: #94a3b8; }
+        .arrow { color: #f97316; font-size: 2rem; text-align: center; }
+        .dur { font-size: 0.75rem; color: #f97316; display: block; }
+        .t-details { padding: 24px 32px; }
+        .detail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .dl { font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.05em; }
+        .dv { font-size: 0.95rem; font-weight: 600; color: #1e293b; }
+        .seat-big { color: #f97316; font-size: 1.5rem; font-weight: 800; }
+        .s-confirmed { background: #dcfce7; color: #16a34a; padding: 3px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .t-footer { background: #f8fafc; border-top: 2px dashed #e2e8f0; padding: 16px 32px; display: flex; justify-content: space-between; }
+        .dashed { border-top: 2px dashed #e2e8f0; margin: 16px 0; }
+        @media print { body { background: white; } .no-print { display: none !important; } .ticket { box-shadow: none; margin: 0; } }
+    </style>
+</head>
+<body>
+<div class="no-print text-center py-3">
+    <button onclick="window.print()" class="btn btn-primary me-2">🖨 Print Ticket</button>
+    <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+</div>
+<div class="ticket">
+    <div class="t-top">
+        <div class="brand">Bus<span>Ease</span></div>
+        <div><div style="font-size:.75rem;color:#94a3b8">BOOKING REF</div><div class="ref">{{ booking.booking_ref }}</div></div>
+        <div style="color:#94a3b8;font-size:.85rem">E-TICKET</div>
+    </div>
+    <div class="t-route">
+        <div class="route-row">
+            <div class="city-blk"><div class="tm">{{ booking.schedule.departure_datetime|time:"h:i A" }}</div><div class="cy">{{ booking.schedule.route.source }}</div><div class="dt">{{ booking.schedule.departure_datetime|date:"d M Y" }}</div></div>
+            <div class="arrow"><span class="dur">{{ booking.schedule.duration }}</span>&#8594;</div>
+            <div class="city-blk"><div class="tm">{{ booking.schedule.arrival_datetime|time:"h:i A" }}</div><div class="cy">{{ booking.schedule.route.destination }}</div><div class="dt">{{ booking.schedule.arrival_datetime|date:"d M Y" }}</div></div>
+        </div>
+    </div>
+    <div class="t-details">
+        <div class="dashed"></div>
+        <div class="detail-grid">
+            <div><div class="dl">Passenger</div><div class="dv">{{ booking.passenger_name }}</div></div>
+            <div><div class="dl">Seat No.</div><div class="dv seat-big">{{ booking.seat_number }}</div></div>
+            <div><div class="dl">Age / Gender</div><div class="dv">{{ booking.passenger_age }} / {{ booking.passenger_gender }}</div></div>
+            <div><div class="dl">Status</div><div class="dv"><span class="s-confirmed">{{ booking.status }}</span></div></div>
+            <div><div class="dl">Bus Number</div><div class="dv">{{ booking.schedule.bus.bus_number }}</div></div>
+            <div><div class="dl">Bus Name</div><div class="dv">{{ booking.schedule.bus.bus_name }}</div></div>
+            <div><div class="dl">Bus Type</div><div class="dv">{{ booking.schedule.bus.bus_type }}</div></div>
+            <div><div class="dl">Fare Paid</div><div class="dv" style="color:#f97316;font-weight:800">&#8377;{{ booking.fare_paid }}</div></div>
+            <div><div class="dl">Contact</div><div class="dv">{{ booking.contact }}</div></div>
+            <div><div class="dl">Email</div><div class="dv" style="font-size:.82rem">{{ booking.email }}</div></div>
+            <div><div class="dl">Operator</div><div class="dv">{{ booking.schedule.bus.operator_name }}</div></div>
+            <div><div class="dl">Booked On</div><div class="dv">{{ booking.booked_at|date:"d M Y" }}</div></div>
+        </div>
+    </div>
+    <div class="t-footer">
+        <div style="font-size:.8rem;color:#64748b">Generated by BusEase Reservation System<br>Pratham Singh Jaswal | CUIET, Chitkara University</div>
+        <div style="font-size:.75rem;color:#94a3b8">No physical ticket required.</div>
+    </div>
+</div>
+</body>
+</html>

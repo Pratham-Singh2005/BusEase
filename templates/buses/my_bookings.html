@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings — BusEase{% endblock %}
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <div class="page-header"><h2><i class="bi bi-ticket-perforated text-orange me-2"></i>My Bookings</h2></div>
+        {% if bookings %}
+        <div class="row g-3">
+            {% for booking in bookings %}
+            <div class="col-12">
+                <div class="booking-card status-border-{{ booking.status|lower }}">
+                    <div class="row align-items-center">
+                        <div class="col-lg-1 text-center">
+                            <div class="booking-seat-badge">{{ booking.seat_number }}</div>
+                            <small class="text-muted">Seat</small>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="booking-route">
+                                <span class="city">{{ booking.schedule.route.source }}</span>
+                                <i class="bi bi-arrow-right text-orange mx-2"></i>
+                                <span class="city">{{ booking.schedule.route.destination }}</span>
+                            </div>
+                            <div class="booking-meta">
+                                <i class="bi bi-calendar2 me-1"></i>{{ booking.schedule.departure_datetime|date:"d M Y" }}
+                                <i class="bi bi-clock ms-2 me-1"></i>{{ booking.schedule.departure_datetime|time:"h:i A" }}
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="booking-bus">{{ booking.schedule.bus.bus_name }}</div>
+                            <small class="text-muted">{{ booking.schedule.bus.bus_number }} | {{ booking.schedule.bus.bus_type }}</small><br>
+                            <small class="text-muted">Passenger: {{ booking.passenger_name }}</small>
+                        </div>
+                        <div class="col-lg-2 text-center">
+                            <div class="booking-fare">₹{{ booking.fare_paid }}</div>
+                            <span class="status-badge status-{{ booking.status|lower }}">{{ booking.status }}</span><br>
+                            <small class="text-muted"><code>{{ booking.booking_ref }}</code></small>
+                        </div>
+                        <div class="col-lg-2 text-end">
+                            <div class="d-flex flex-column gap-2 align-items-end">
+                                <a href="{% url 'print_ticket' booking.booking_ref %}" class="btn btn-sm btn-outline-orange" target="_blank"><i class="bi bi-printer me-1"></i>Ticket</a>
+                                {% if booking.status == 'Confirmed' %}
+                                <a href="{% url 'write_review' booking.schedule.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-star me-1"></i>Review</a>
+                                <form method="POST" action="{% url 'cancel_booking' booking.id %}" onsubmit="return confirm('Cancel booking {{ booking.booking_ref }}?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-results">
+            <div class="no-results-icon"><i class="bi bi-ticket"></i></div>
+            <h4>No Bookings Yet</h4>
+            <p class="text-muted">You haven't made any bookings. Start exploring routes!</p>
+            <a href="{% url 'home' %}" class="btn btn-orange">Search Buses</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

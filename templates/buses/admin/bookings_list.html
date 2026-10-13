@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}All Bookings — BusEase Admin{% endblock %}
+{% block content %}
+<div class="page-section"><div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-list-check text-orange me-2"></i>All Bookings</h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+    </div>
+    <div class="busease-card p-3">
+        <div class="table-responsive">
+            <table class="table busease-table">
+                <thead><tr><th>Ref ID</th><th>User</th><th>Passenger</th><th>Route</th><th>Date</th><th>Bus</th><th>Seat</th><th>Fare</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td><code>{{ b.booking_ref }}</code></td>
+                    <td>{{ b.user.username }}</td>
+                    <td>{{ b.passenger_name }}</td>
+                    <td>{{ b.schedule.route }}</td>
+                    <td>{{ b.schedule.departure_datetime|date:"d M Y" }}</td>
+                    <td>{{ b.schedule.bus.bus_number }}</td>
+                    <td>{{ b.seat_number }}</td>
+                    <td>₹{{ b.fare_paid }}</td>
+                    <td><span class="status-badge status-{{ b.status|lower }}">{{ b.status }}</span></td>
+                </tr>
+                {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">No bookings yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div></div>
+{% endblock %}

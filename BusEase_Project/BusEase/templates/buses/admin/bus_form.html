@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — BusEase Admin{% endblock %}
+{% block content %}
+<div class="page-section"><div class="container">
+    <div class="row justify-content-center"><div class="col-lg-8">
+        <div class="busease-card p-4">
+            <h4 class="mb-4"><i class="bi bi-bus-front text-orange me-2"></i>{{ title }}</h4>
+            <form method="POST">{% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Bus Number</label>{{ form.bus_number }}</div>
+                    <div class="col-md-6"><label class="form-label">Bus Name</label>{{ form.bus_name }}</div>
+                    <div class="col-md-6"><label class="form-label">Bus Type</label>{{ form.bus_type }}</div>
+                    <div class="col-md-6"><label class="form-label">Total Seats</label>{{ form.total_seats }}</div>
+                    <div class="col-12"><label class="form-label">Operator Name</label>{{ form.operator_name }}</div>
+                    <div class="col-12">
+                        <label class="form-label">Amenities</label>
+                        <div class="row g-2">
+                            <div class="col-6 col-md-4"><div class="form-check">{{ form.amenities_ac }}<label class="form-check-label ms-2">Air Conditioning</label></div></div>
+                            <div class="col-6 col-md-4"><div class="form-check">{{ form.amenities_wifi }}<label class="form-check-label ms-2">WiFi</label></div></div>
+                            <div class="col-6 col-md-4"><div class="form-check">{{ form.amenities_usb }}<label class="form-check-label ms-2">USB Charging</label></div></div>
+                            <div class="col-6 col-md-4"><div class="form-check">{{ form.amenities_water }}<label class="form-check-label ms-2">Water Bottle</label></div></div>
+                            <div class="col-6 col-md-4"><div class="form-check">{{ form.amenities_blanket }}<label class="form-check-label ms-2">Blanket</label></div></div>
+                            <div class="col-6 col-md-4"><div class="form-check">{{ form.amenities_snacks }}<label class="form-check-label ms-2">Snacks</label></div></div>
+                            <div class="col-6 col-md-4"><div class="form-check">{{ form.is_active }}<label class="form-check-label ms-2">Active</label></div></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-orange">{{ title }} <i class="bi bi-check2 ms-1"></i></button>
+                        <a href="{% url 'admin_buses' %}" class="btn btn-secondary ms-2">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div></div>
+</div></div>
+{% endblock %}

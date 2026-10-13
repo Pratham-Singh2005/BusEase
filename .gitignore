@@ -1,0 +1,15 @@
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+.env
+staticfiles/
+media/
+*.zip
+.vscode/
+.idea/
+*.log

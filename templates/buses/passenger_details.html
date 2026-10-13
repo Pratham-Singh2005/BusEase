@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Passenger Details — BusEase{% endblock %}
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <div class="page-header"><h2><i class="bi bi-person-lines-fill text-orange me-2"></i>Passenger Details</h2></div>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="busease-card p-4">
+                    <h5 class="mb-4">Traveller Information</h5>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-12"><label class="form-label">Full Name <span class="text-danger">*</span></label>{{ form.passenger_name }}{% if form.passenger_name.errors %}<div class="text-danger small mt-1">{{ form.passenger_name.errors.0 }}</div>{% endif %}</div>
+                            <div class="col-md-6"><label class="form-label">Age <span class="text-danger">*</span></label>{{ form.passenger_age }}{% if form.passenger_age.errors %}<div class="text-danger small mt-1">{{ form.passenger_age.errors.0 }}</div>{% endif %}</div>
+                            <div class="col-md-6"><label class="form-label">Gender <span class="text-danger">*</span></label>{{ form.passenger_gender }}</div>
+                            <div class="col-md-6"><label class="form-label">Contact Number <span class="text-danger">*</span></label>{{ form.contact }}{% if form.contact.errors %}<div class="text-danger small mt-1">{{ form.contact.errors.0 }}</div>{% endif %}</div>
+                            <div class="col-md-6"><label class="form-label">Email <span class="text-danger">*</span></label>{{ form.email }}{% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}</div>
+                            <div class="col-12 mt-2">
+                                <button type="submit" class="btn btn-orange btn-lg"><i class="bi bi-check2-circle me-2"></i>Confirm Booking</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="busease-card p-4">
+                    <h5 class="mb-3"><i class="bi bi-receipt text-orange me-2"></i>Booking Summary</h5>
+                    <div class="summary-item"><span>Route</span><strong>{{ schedule.route }}</strong></div>
+                    <div class="summary-item"><span>Date</span><strong>{{ schedule.departure_datetime|date:"d M Y" }}</strong></div>
+                    <div class="summary-item"><span>Departure</span><strong>{{ schedule.departure_datetime|time:"h:i A" }}</strong></div>
+                    <div class="summary-item"><span>Bus</span><strong>{{ schedule.bus.bus_name }}</strong></div>
+                    <div class="summary-item"><span>Seat No.</span><strong class="text-orange fs-5">{{ seat_number }}</strong></div>
+                    <hr>
+                    <div class="summary-item total"><span>Total Fare</span><strong class="text-orange fs-4">₹{{ schedule.fare }}</strong></div>
+                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Demo mode — no payment required</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
