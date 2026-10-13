@@ -96,8 +96,7 @@ def send_email_via_sendgrid(to_email, subject, html_content, text_content, booki
             logger.error(f"[SendGrid] Failed to dispatch email to {to_email}: {e}")
             status = 'Failed'
             response_id = f"ERR: {str(e)[:90]}"
-    else:
-        # Fallback to Django send_mail or simulation
+    elif getattr(settings, 'EMAIL_HOST_USER', '') and getattr(settings, 'EMAIL_HOST_PASSWORD', ''):
         try:
             send_mail(
                 subject=subject,
@@ -105,14 +104,20 @@ def send_email_via_sendgrid(to_email, subject, html_content, text_content, booki
                 from_email=DEFAULT_FROM_EMAIL,
                 recipient_list=[to_email],
                 html_message=html_content,
-                fail_silently=True
+                fail_silently=False
             )
-            status = 'Simulated'
-            response_id = f"SIM-SENDGRID-{os.urandom(4).hex().upper()}"
-            logger.info(f"[SendGrid Simulation] Email sent to {to_email}: {subject}")
+            status = 'Sent'
+            response_id = f"SMTP-GMAIL-{os.urandom(4).hex().upper()}"
+            logger.info(f"[Gmail SMTP] Real email dispatched to {to_email}: {subject}")
         except Exception as e:
+            logger.error(f"[Gmail SMTP] Failed to send email to {to_email}: {e}")
             status = 'Failed'
             response_id = f"ERR: {str(e)[:90]}"
+    else:
+        # Development Simulation Mode (When no credentials are configured)
+        status = 'Simulated'
+        response_id = f"SIM-SENDGRID-{os.urandom(4).hex().upper()}"
+        logger.info(f"[Simulation Mode] Simulated Email to {to_email}: {subject}")
 
     log_entry = NotificationLog.objects.create(
         booking=booking,

@@ -80,3 +80,25 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+
+import os
+
+# ==============================================================================
+# TWILIO & SENDGRID / REAL ALERT GATEWAY SETTINGS
+# ==============================================================================
+# To send REAL SMS to phones, paste your Twilio credentials from twilio.com/console:
+TWILIO_ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID', '')
+TWILIO_AUTH_TOKEN = os.environ.get('TWILIO_AUTH_TOKEN', '')
+TWILIO_PHONE_NUMBER = os.environ.get('TWILIO_PHONE_NUMBER', '')
+
+# To send REAL Emails via SendGrid API:
+SENDGRID_API_KEY = os.environ.get('SENDGRID_API_KEY', '')
+
+# Real Email Option (Send directly to Gmail via SMTP):
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')  # Your Gmail address
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')  # 16-character Google App Password
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'BusEase Travels <no-reply@busease.com>'
