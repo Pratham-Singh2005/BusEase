@@ -10,6 +10,8 @@ ENV/
 staticfiles/
 media/
 *.zip
+BusEase_Project/
+*.sqlite3-journal
 .vscode/
 .idea/
 *.log

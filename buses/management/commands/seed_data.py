@@ -104,6 +104,8 @@ class Command(BaseCommand):
             ('Delhi', 'Ayodhya', 680, 950, True),
             ('Delhi', 'Udaipur', 660, 900, True),
             ('Delhi', 'Mumbai', 1400, 1200, True),
+            ('Delhi', 'Hyderabad', 1550, 1800, True),
+            ('Hyderabad', 'Delhi', 1550, 1800, True),
 
             # Rajasthan Heritage Hubs
             ('Jaipur', 'Udaipur', 390, 520, True),
@@ -286,6 +288,14 @@ class Command(BaseCommand):
             ('BE102', ('Delhi', 'Lucknow'), 850, 21, 0, 8),
             ('BE102', ('Delhi', 'Varanasi'), 1250, 19, 0, 13),
             ('BE102', ('Delhi', 'Ayodhya'), 1050, 20, 0, 10),
+
+            # Delhi <-> Hyderabad
+            ('BE102', ('Delhi', 'Hyderabad'), 1800, 17, 30, 22),
+            ('IC701', ('Delhi', 'Hyderabad'), 1950, 19, 0, 21),
+            ('ZB601', ('Delhi', 'Hyderabad'), 2450, 20, 30, 20),
+            ('BE104', ('Delhi', 'Hyderabad'), 2700, 22, 0, 20),
+            ('BE102', ('Hyderabad', 'Delhi'), 1800, 18, 0, 22),
+            ('ZB601', ('Hyderabad', 'Delhi'), 2450, 20, 0, 20),
 
             # Jaipur <-> Udaipur
             ('BE101', ('Jaipur', 'Udaipur'), 550, 8, 0, 6),

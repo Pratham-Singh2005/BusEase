@@ -230,7 +230,7 @@ def broadcast_trip_delay_alerts(schedule, delay_minutes=30, reason="Traffic cong
     for booking in confirmed_bookings:
         # SMS Alert
         sms_text = (
-            f"⚠️ BusEase Trip Delay Alert!\n"
+            f"[ALERT] BusEase Trip Delay Alert!\n"
             f"Dear {booking.passenger_name}, your bus {bus.bus_number} ({route.source} -> {route.destination}) "
             f"scheduled for {orig_time} is delayed by approx {delay_minutes} minutes.\n"
             f"Reason: {reason}.\n"
@@ -244,7 +244,7 @@ def broadcast_trip_delay_alerts(schedule, delay_minutes=30, reason="Traffic cong
         )
 
         # Email Alert
-        subject = f"⚠️ Trip Delay Notice: {bus.bus_name} ({route.source} to {route.destination})"
+        subject = f"[ALERT] Trip Delay Notice: {bus.bus_name} ({route.source} to {route.destination})"
         email_text = (
             f"Dear {booking.passenger_name},\n\n"
             f"This is an automated operational alert from BusEase.\n\n"
